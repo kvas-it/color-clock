@@ -21,8 +21,21 @@ data class ClockSettings(
     val nightBgPresets: List<Long> = defaultNightBgPresets,
     val nightDigitPresets: List<Long> = defaultNightDigitPresets,
 
+    // Night sound
+    val soundEnabled: Boolean = false,
+    val soundMix: SoundMix = SoundMix(),
+
     // Format
     val use24HourFormat: Boolean = false,
+)
+
+// All levels are 0..1
+data class SoundMix(
+    val volume: Float = 0.7f,
+    val brown: Float = 0.7f,
+    val white: Float = 0.3f,
+    val waves: Float = 0.7f,
+    val tone: Float = 0.5f, // 0 is darkest, 0.5 neutral, 1 brightest
 )
 
 val defaultDayBgPresets = listOf(

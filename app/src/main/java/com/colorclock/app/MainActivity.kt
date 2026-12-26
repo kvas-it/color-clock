@@ -1,27 +1,33 @@
 package com.colorclock.app
 
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.colorclock.app.data.isNightTime
 import com.colorclock.app.ui.AppNavigation
 import com.colorclock.app.ui.theme.ColorClockTheme
 import java.util.Calendar
 
 class MainActivity : ComponentActivity() {
+    private val vm: ClockViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         // Keep screen on
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
+        // Volume buttons control the noise even when it's not playing
+        volumeControlStream = AudioManager.STREAM_MUSIC
 
         // Immersive mode: hide system bars
         enableEdgeToEdge()
@@ -31,7 +37,6 @@ class MainActivity : ComponentActivity() {
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
 
         setContent {
-            val vm: ClockViewModel = viewModel()
             val clockState by vm.clockState.collectAsState()
             val settings by vm.settings.collectAsState()
 
@@ -49,5 +54,15 @@ class MainActivity : ComponentActivity() {
                 AppNavigation(vm)
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        vm.setAppVisible(true)
+    }
+
+    override fun onStop() {
+        vm.setAppVisible(false)
+        super.onStop()
     }
 }

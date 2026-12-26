@@ -23,6 +23,12 @@ class SettingsRepository(private val context: Context) {
         val NIGHT_BG_COLOR = longPreferencesKey("night_bg_color")
         val NIGHT_DIGIT_COLOR = longPreferencesKey("night_digit_color")
         val NIGHT_BRIGHTNESS = floatPreferencesKey("night_brightness")
+        val SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
+        val SOUND_VOLUME = floatPreferencesKey("sound_volume")
+        val BROWN_LEVEL = floatPreferencesKey("brown_level")
+        val WHITE_LEVEL = floatPreferencesKey("white_level")
+        val WAVES_LEVEL = floatPreferencesKey("waves_level")
+        val SOUND_TONE = floatPreferencesKey("sound_tone")
         val USE_24_HOUR = booleanPreferencesKey("use_24_hour")
         val DAY_BG_PRESETS = stringPreferencesKey("day_bg_presets")
         val DAY_DIGIT_PRESETS = stringPreferencesKey("day_digit_presets")
@@ -51,6 +57,14 @@ class SettingsRepository(private val context: Context) {
                 ?: defaults.nightDigitColor,
             nightBrightness = prefs[Keys.NIGHT_BRIGHTNESS]
                 ?: defaults.nightBrightness,
+            soundEnabled = prefs[Keys.SOUND_ENABLED] ?: defaults.soundEnabled,
+            soundMix = SoundMix(
+                volume = prefs[Keys.SOUND_VOLUME] ?: defaults.soundMix.volume,
+                brown = prefs[Keys.BROWN_LEVEL] ?: defaults.soundMix.brown,
+                white = prefs[Keys.WHITE_LEVEL] ?: defaults.soundMix.white,
+                waves = prefs[Keys.WAVES_LEVEL] ?: defaults.soundMix.waves,
+                tone = prefs[Keys.SOUND_TONE] ?: defaults.soundMix.tone,
+            ),
             use24HourFormat = prefs[Keys.USE_24_HOUR]
                 ?: defaults.use24HourFormat,
             dayBgPresets = prefs[Keys.DAY_BG_PRESETS]?.toPresetList()
@@ -76,6 +90,12 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.NIGHT_BG_COLOR] = settings.nightBackgroundColor
             prefs[Keys.NIGHT_DIGIT_COLOR] = settings.nightDigitColor
             prefs[Keys.NIGHT_BRIGHTNESS] = settings.nightBrightness
+            prefs[Keys.SOUND_ENABLED] = settings.soundEnabled
+            prefs[Keys.SOUND_VOLUME] = settings.soundMix.volume
+            prefs[Keys.BROWN_LEVEL] = settings.soundMix.brown
+            prefs[Keys.WHITE_LEVEL] = settings.soundMix.white
+            prefs[Keys.WAVES_LEVEL] = settings.soundMix.waves
+            prefs[Keys.SOUND_TONE] = settings.soundMix.tone
             prefs[Keys.USE_24_HOUR] = settings.use24HourFormat
             prefs[Keys.DAY_BG_PRESETS] = settings.dayBgPresets.toPresetString()
             prefs[Keys.DAY_DIGIT_PRESETS] =

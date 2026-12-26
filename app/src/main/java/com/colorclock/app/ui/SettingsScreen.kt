@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.colorclock.app.data.ClockSettings
+import com.colorclock.app.data.SoundMix
 import com.colorclock.app.ui.theme.toComposeColor
 import kotlin.math.roundToInt
 
@@ -27,6 +28,8 @@ import kotlin.math.roundToInt
 fun SettingsScreen(
     settings: ClockSettings,
     onSettingsChange: (ClockSettings) -> Unit,
+    isSoundPreviewOn: Boolean,
+    onSoundPreviewChange: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     var current by remember(settings) { mutableStateOf(settings) }
@@ -34,6 +37,10 @@ fun SettingsScreen(
     fun update(new: ClockSettings) {
         current = new
         onSettingsChange(new)
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { onSoundPreviewChange(false) }
     }
 
     Scaffold(
@@ -134,6 +141,28 @@ fun SettingsScreen(
             BrightnessSlider(
                 value = current.nightBrightness,
                 onValueChange = { update(current.copy(nightBrightness = it)) },
+            )
+
+            // Sound settings
+            SectionHeader("Night Sound")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text("Play at night")
+                Switch(
+                    checked = current.soundEnabled,
+                    onCheckedChange = { update(current.copy(soundEnabled = it)) },
+                )
+                OutlinedButton(
+                    onClick = { onSoundPreviewChange(!isSoundPreviewOn) },
+                ) {
+                    Text(if (isSoundPreviewOn) "Stop preview" else "Preview")
+                }
+            }
+            SoundMixSliders(
+                mix = current.soundMix,
+                onMixChange = { update(current.copy(soundMix = it)) },
             )
 
             Spacer(Modifier.height(32.dp))
@@ -329,15 +358,34 @@ private fun BrightnessSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
 ) {
+    PercentSlider("Brightness", value, onValueChange, valueRange = 0.01f..1f)
+}
+
+@Composable
+private fun SoundMixSliders(mix: SoundMix, onMixChange: (SoundMix) -> Unit) {
+    PercentSlider("Volume", mix.volume, { onMixChange(mix.copy(volume = it)) })
+    PercentSlider("Tone", mix.tone, { onMixChange(mix.copy(tone = it)) })
+    PercentSlider("Brown", mix.brown, { onMixChange(mix.copy(brown = it)) })
+    PercentSlider("White", mix.white, { onMixChange(mix.copy(white = it)) })
+    PercentSlider("Waves", mix.waves, { onMixChange(mix.copy(waves = it)) })
+}
+
+@Composable
+private fun PercentSlider(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Brightness", modifier = Modifier.width(80.dp))
+        Text(label, modifier = Modifier.width(80.dp))
         Slider(
             value = value,
             onValueChange = onValueChange,
-            valueRange = 0.01f..1f,
+            valueRange = valueRange,
             modifier = Modifier.weight(1f),
         )
         Text(

@@ -14,6 +14,8 @@ green digits), telling the child it's okay to get up.
 - Screen stays on (wake lock), no screen timeout
 - Per-window brightness control (very dim at night, bright during day)
 - 5 editable color presets per setting, with full HSV color picker
+- Night sound: a mix of brown noise, white noise and ocean waves that fades in
+  at night and out in the morning, with a simple tone control
 - Configurable 12h/24h time format with AM/PM
 - Immersive mode (no status bar or nav bar)
 - Settings auto-save, persist across restarts

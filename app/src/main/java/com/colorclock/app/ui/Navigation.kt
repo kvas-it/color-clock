@@ -13,6 +13,7 @@ fun AppNavigation(viewModel: ClockViewModel) {
     val navController = rememberNavController()
     val clockState by viewModel.clockState.collectAsState()
     val settings by viewModel.settings.collectAsState()
+    val isSoundPreviewOn by viewModel.isSoundPreviewOn.collectAsState()
 
     NavHost(navController = navController, startDestination = "clock") {
         composable("clock") {
@@ -26,6 +27,8 @@ fun AppNavigation(viewModel: ClockViewModel) {
             SettingsScreen(
                 settings = settings,
                 onSettingsChange = { viewModel.updateSettings(it) },
+                isSoundPreviewOn = isSoundPreviewOn,
+                onSoundPreviewChange = { viewModel.setSoundPreview(it) },
                 onBack = { navController.popBackStack() },
             )
         }
